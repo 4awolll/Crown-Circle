@@ -1,0 +1,249 @@
+# This .gitignore file should be placed at the root of your Unity project directory
+#
+# Unity.gitignore reference:
+# https://github.com/github/gitignore/blob/main/Unity.gitignore
+
+
+# ==========================================================
+# Unity Generated Files
+# ==========================================================
+
+.utmp/
+
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+*.log
+
+
+# ==========================================================
+# Blender
+# ==========================================================
+
+*.blend1
+*.blend1.meta
+
+
+# ==========================================================
+# Memory / Recording
+# ==========================================================
+
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+
+# ==========================================================
+# Asset Store Tools
+# ==========================================================
+
+# Uncomment if you don't want to commit Asset Store Tools
+# /[Aa]ssets/AssetStoreTools*
+
+
+# ==========================================================
+# JetBrains Rider
+# ==========================================================
+
+/[Aa]ssets/Plugins/Editor/JetBrains*
+*.DotSettings.user
+
+
+# ==========================================================
+# Visual Studio
+# ==========================================================
+
+.vs/
+
+
+# ==========================================================
+# Gradle
+# ==========================================================
+
+.gradle/
+
+
+# ==========================================================
+# Unity Generated Solution / Project Files
+# ==========================================================
+
+ExportedObj/
+
+.consulo/
+
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+
+*.suo
+*.tmp
+*.user
+*.userprefs
+
+*.pidb
+*.booproj
+*.svd
+
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+
+# ==========================================================
+# Unity Generated Meta Files
+# ==========================================================
+
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+
+# ==========================================================
+# Crash Reports
+# ==========================================================
+
+sysinfo.txt
+mono_crash.*
+
+
+# ==========================================================
+# Build Files
+# ==========================================================
+
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+*.app
+
+
+# ==========================================================
+# Crashlytics
+# ==========================================================
+
+crashlytics-build.properties
+
+
+# ==========================================================
+# Test Runner
+# ==========================================================
+
+InitTestScene*.unity*
+
+
+# ==========================================================
+# Addressables
+# ==========================================================
+
+/ServerData/
+
+/[Aa]ssets/StreamingAssets/aa*
+/[Aa]ssets/AddressableAssetsData/link.xml*
+/[Aa]ssets/Addressables_Temp*
+
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+
+
+# ==========================================================
+# Visual Scripting
+# ==========================================================
+
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
+
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+
+
+# ==========================================================
+# Auto Generated Scenes
+# ==========================================================
+
+/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+
+# ==========================================================
+# Scene Dependency Cache
+# ==========================================================
+
+/[Aa]ssets/[Ss]ceneDependencyCache*
+
+
+# ==========================================================
+# Custom Project Rules
+# ==========================================================
+
+# External Assets Folder
+# Keep imported assets under version control
+/Assets/Imports/
+/Assets/Imports/**
+
+
+# ==========================================================
+# macOS
+# ==========================================================
+
+# Finder metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Resource fork files
+._*
+
+# Spotlight
+.Spotlight-V100
+
+# Trash
+.Trashes
+
+# Volume metadata
+.VolumeIcon.icns
+.fseventsd
+
+# Apple Desktop Services
+.AppleDB
+.AppleDesktop
+
+# Disk image metadata
+.apdisk
+
+# macOS temporary folders
+Network Trash Folder
+Temporary Items
+
+
+# ==========================================================
+# Windows
+# ==========================================================
+
+# Thumbnail cache
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+
+# Windows Explorer metadata
+Desktop.ini
+
+# Windows temporary files
+$RECYCLE.BIN/
+*.tmp
+*.temp
+
+
+# ==========================================================
+# IDE / Editor Misc
+# ==========================================================
+
+.idea/
+
+.vscode/
+
+*.swp
+*.swo
