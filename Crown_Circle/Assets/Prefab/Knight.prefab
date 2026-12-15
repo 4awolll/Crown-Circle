@@ -110,7 +110,9 @@ MonoBehaviour:
   attackDamage: 10
   attackRange: 1.2
   attackCooldown: 1
-  frameInterval: 0.15
+  idleFrameInterval: 0.25
+  moveFrameInterval: 0.12
+  attackFrameInterval: 0.08
   attackVisualDuration: 0.2
   spriteRenderer: {fileID: 8460503485455259859}
   black:
