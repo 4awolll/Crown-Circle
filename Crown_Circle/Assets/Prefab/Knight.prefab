@@ -104,31 +104,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5b7a18d4c1133149890d8f64e289652, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Knight
-  initialParty: 0
+  initialParty: 3
   maxHp: 30
   moveSpeed: 7
   attackDamage: 10
   attackRange: 1.2
   attackCooldown: 1
+  frameInterval: 0.15
   attackVisualDuration: 0.2
-  spriteRenderer: {fileID: 0}
-  blackSprites:
-    idleSprite: {fileID: 0}
-    moveSprite: {fileID: 0}
-    attackSprite: {fileID: 0}
-  blueSprites:
-    idleSprite: {fileID: 0}
-    moveSprite: {fileID: 0}
-    attackSprite: {fileID: 0}
-  purpleSprites:
-    idleSprite: {fileID: -3824891087949102326, guid: 3fe738c51bfebc34d87ec649291c7d68, type: 3}
-    moveSprite: {fileID: 0}
-    attackSprite: {fileID: 0}
-  redSprites:
-    idleSprite: {fileID: 0}
-    moveSprite: {fileID: 0}
-    attackSprite: {fileID: 0}
-  yellowSprites:
-    idleSprite: {fileID: 0}
-    moveSprite: {fileID: 0}
-    attackSprite: {fileID: 0}
+  spriteRenderer: {fileID: 8460503485455259859}
+  black:
+    idle: []
+    move: []
+    attack1: []
+    attack2: []
+  blue:
+    idle: []
+    move: []
+    attack1: []
+    attack2: []
+  purple:
+    idle: []
+    move: []
+    attack1: []
+    attack2: []
+  red:
+    idle: []
+    move: []
+    attack1: []
+    attack2: []
+  yellow:
+    idle: []
+    move: []
+    attack1: []
+    attack2: []

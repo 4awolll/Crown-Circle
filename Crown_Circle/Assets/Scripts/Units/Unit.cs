@@ -22,12 +22,14 @@ public enum UnitAnimState
     Attack
 }
 
-[System.Serializable]
-public struct PartySpriteSet
+// 공격 방향 (왼쪽 계열은 flipX로 처리하므로 오른쪽 계열만 존재)
+public enum AttackDir
 {
-    public Sprite idleSprite;
-    public Sprite moveSprite;
-    public Sprite attackSprite;
+    Right,
+    DownRight,
+    Down,
+    UpRight,
+    Up
 }
 
 public abstract class Unit : MonoBehaviour
@@ -40,27 +42,32 @@ public abstract class Unit : MonoBehaviour
     [SerializeField] protected float attackRange = 1.2f;
     [SerializeField] protected float attackCooldown = 1f;
 
-    [Header("공격 모션 유지 시간")]
+    [Header("애니메이션 프레임 간격 (초/프레임)")]
+    [SerializeField] private float idleFrameInterval = 0.25f;
+    [SerializeField] private float moveFrameInterval = 0.12f;
+    [SerializeField] private float attackFrameInterval = 0.08f;
     [SerializeField] private float attackVisualDuration = 0.2f;
 
-    [Header("비주얼 (5팀 × 대기/이동/공격 스프라이트)")]
+    [Header("비주얼")]
     [SerializeField] protected SpriteRenderer spriteRenderer;
-    [SerializeField] private PartySpriteSet blackSprites;
-    [SerializeField] private PartySpriteSet blueSprites;
-    [SerializeField] private PartySpriteSet purpleSprites;
-    [SerializeField] private PartySpriteSet redSprites;
-    [SerializeField] private PartySpriteSet yellowSprites;
 
     public UnitParty Party { get; protected set; }
     public Circle OwnerCircle { get; protected set; }
     public UnitAnimState AnimState { get; protected set; } = UnitAnimState.Idle;
+    public abstract UnitRole Role { get; }
+
+    // 자식이 GetFrames에서 공격 방향별 스프라이트를 고를 때 사용
+    protected AttackDir CurrentAttackDir { get; private set; } = AttackDir.Right;
 
     protected float CurrentHp;
     protected Vector3 TargetSlotPosition;
-
     private float _attackVisualTimer;
+    private float _frameTimer;
+    private int _frameIndex;
 
-    public abstract UnitRole Role { get; }
+    protected abstract Sprite[] GetFrames(UnitAnimState state);
+
+    ////////////// - 라이프 사이클 - //////////////
 
     protected virtual void Awake()
     {
@@ -72,8 +79,46 @@ public abstract class Unit : MonoBehaviour
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
+        ResetFrameAnimation();
         ApplyVisual();
     }
+
+    protected virtual void Update()
+    {
+        if (_attackVisualTimer > 0f)
+        {
+            _attackVisualTimer -= Time.deltaTime;
+            if (_attackVisualTimer <= 0f)
+            {
+                _attackVisualTimer = 0f;
+                SetAnimState(UnitAnimState.Idle);
+            }
+        }
+
+        UpdateFrameAnimation();
+
+        if (OwnerCircle == null) return;
+        MoveToFormationSlot();
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        idleFrameInterval = Mathf.Max(0.02f, idleFrameInterval);
+        moveFrameInterval = Mathf.Max(0.02f, moveFrameInterval);
+        attackFrameInterval = Mathf.Max(0.02f, attackFrameInterval);
+        attackVisualDuration = Mathf.Max(0f, attackVisualDuration);
+
+        Party = initialParty;
+        _frameIndex = 0;
+        ApplyVisual();
+    }
+#endif
 
     public bool IsHostileTo(Unit other)
     {
@@ -90,9 +135,8 @@ public abstract class Unit : MonoBehaviour
         OwnerCircle = circle;
         Party = newParty;
         CurrentHp = maxHp;
-        AnimState = UnitAnimState.Idle;
         _attackVisualTimer = 0f;
-        ApplyVisual();
+        SetAnimState(UnitAnimState.Idle, forceRefresh: true);
     }
 
     public void SetTargetSlot(Vector3 worldPos)
@@ -100,23 +144,100 @@ public abstract class Unit : MonoBehaviour
         TargetSlotPosition = worldPos;
     }
 
-    // 자식 클래스(기사/창병/궁수)에서 공격을 발동할 때 호출
+
+    ////////////// - 공격 연출 - //////////////
+
+    // 기존 호출부 호환용: 좌우만 지정
     public void TriggerAttackVisual(float? facingX = null)
     {
-        if (facingX.HasValue && spriteRenderer != null && Mathf.Abs(facingX.Value) > 0.02f)
-        {
-            spriteRenderer.flipX = facingX.Value < 0f;
-        }
-
-        _attackVisualTimer = attackVisualDuration;
-        SetAnimState(UnitAnimState.Attack);
+        float x = facingX ?? (spriteRenderer != null && spriteRenderer.flipX ? -1f : 1f);
+        TriggerAttackVisual(new Vector2(x, 0f));
     }
 
-    protected void SetAnimState(UnitAnimState nextState)
+    // 방향 벡터(공격자 → 대상)를 넘기면 알맞은 방향의 공격 모션을 재생
+    public void TriggerAttackVisual(Vector2 direction)
     {
-        if (AnimState == nextState) return;
+        if (spriteRenderer != null && Mathf.Abs(direction.x) > 0.02f)
+        {
+            spriteRenderer.flipX = direction.x < 0f;
+        }
+
+        CurrentAttackDir = DirectionToAttackDir(direction);
+        OnAttackVisualStart();
+
+        // 공격 프레임이 한 바퀴 다 도는 시간 이상으로 유지
+        float duration = attackVisualDuration;
+        float attackInterval = GetFrameInterval(UnitAnimState.Attack);
+        Sprite[] frames = GetFrames(UnitAnimState.Attack);
+        if (frames != null && frames.Length > 1)
+        {
+            duration = Mathf.Max(duration, frames.Length * attackInterval);
+        }
+
+        _attackVisualTimer = duration;
+        SetAnimState(UnitAnimState.Attack, forceRefresh: true);
+    }
+
+    // 공격 모션이 시작될 때 호출 (공격 모션을 번갈아 쓰는 자식 등이 사용)
+    protected virtual void OnAttackVisualStart() { }
+
+    private static AttackDir DirectionToAttackDir(Vector2 dir)
+    {
+        if (dir.sqrMagnitude < 0.0001f) return AttackDir.Right;
+
+        // 좌우는 flipX로 처리하므로 x는 절댓값으로 본다
+        float angle = Mathf.Atan2(dir.y, Mathf.Abs(dir.x)) * Mathf.Rad2Deg; // -90 ~ 90
+
+        if (angle > 67.5f) return AttackDir.Up;
+        if (angle > 22.5f) return AttackDir.UpRight;
+        if (angle > -22.5f) return AttackDir.Right;
+        if (angle > -67.5f) return AttackDir.DownRight;
+        return AttackDir.Down;
+    }
+
+
+    ////////////// - 프레임 애니메이션 - //////////////
+
+    protected virtual float GetFrameInterval(UnitAnimState state)
+    {
+        float raw = state switch
+        {
+            UnitAnimState.Move => moveFrameInterval,
+            UnitAnimState.Attack => attackFrameInterval,
+            _ => idleFrameInterval
+        };
+
+        return Mathf.Max(0.02f, raw);
+    }
+
+    protected void SetAnimState(UnitAnimState nextState, bool forceRefresh = false)
+    {
+        if (!forceRefresh && AnimState == nextState) return;
         AnimState = nextState;
+        ResetFrameAnimation();
         ApplyVisual();
+    }
+
+    private void ResetFrameAnimation()
+    {
+        _frameTimer = 0f;
+        _frameIndex = 0;
+    }
+
+    private void UpdateFrameAnimation()
+    {
+        Sprite[] frames = GetFrames(AnimState);
+        if (frames == null || frames.Length <= 1) return;
+
+        float interval = GetFrameInterval(AnimState);
+        _frameTimer += Time.deltaTime;
+
+        if (_frameTimer >= interval)
+        {
+            _frameTimer -= interval;
+            _frameIndex = (_frameIndex + 1) % frames.Length;
+            ApplyVisual();
+        }
     }
 
     protected virtual void ApplyVisual()
@@ -125,47 +246,34 @@ public abstract class Unit : MonoBehaviour
 
         spriteRenderer.color = Color.white;
 
-        PartySpriteSet set = GetPartySpriteSet(Party);
-        Sprite targetSprite = AnimState switch
-        {
-            UnitAnimState.Move => set.moveSprite != null ? set.moveSprite : set.idleSprite,
-            UnitAnimState.Attack => set.attackSprite != null ? set.attackSprite : set.idleSprite,
-            _ => set.idleSprite
-        };
-
+        Sprite targetSprite = ResolveCurrentSprite();
         if (targetSprite != null)
         {
             spriteRenderer.sprite = targetSprite;
         }
     }
 
-    protected virtual PartySpriteSet GetPartySpriteSet(UnitParty party)
+    private Sprite ResolveCurrentSprite()
     {
-        return party switch
-        {
-            UnitParty.Black => blackSprites,
-            UnitParty.Blue => blueSprites,
-            UnitParty.Purple => purpleSprites,
-            UnitParty.Red => redSprites,
-            UnitParty.Yellow => yellowSprites,
-            _ => default
-        };
+        Sprite sprite = PickFrame(GetFrames(AnimState), _frameIndex);
+        if (sprite != null) return sprite;
+
+        // 현재 상태 배열이 비어 있으면 Idle 첫 프레임으로 폴백
+        return PickFrame(GetFrames(UnitAnimState.Idle), 0);
     }
 
-    protected virtual void Update()
+    private static Sprite PickFrame(Sprite[] frames, int index)
     {
-        if (_attackVisualTimer > 0f)
-        {
-            _attackVisualTimer -= Time.deltaTime;
-            if (_attackVisualTimer <= 0f)
-            {
-                _attackVisualTimer = 0f;
-                SetAnimState(UnitAnimState.Idle);
-            }
-        }
+        if (frames == null || frames.Length == 0) return null;
 
-        if (OwnerCircle == null) return;
-        MoveToFormationSlot();
+        int safeIndex = Mathf.Clamp(index, 0, frames.Length - 1);
+        return frames[safeIndex];
+    }
+
+    // 자식에서 "배열이 비어 있으면 다른 배열 사용"을 쉽게 쓰기 위한 도우미
+    protected static Sprite[] FirstNonEmpty(Sprite[] primary, Sprite[] fallback)
+    {
+        return (primary != null && primary.Length > 0) ? primary : fallback;
     }
 
     protected virtual void MoveToFormationSlot()
@@ -185,11 +293,6 @@ public abstract class Unit : MonoBehaviour
             TargetSlotPosition,
             moveSpeed * Time.deltaTime
         );
-
-        if (spriteRenderer != null && Mathf.Abs(toSlot.x) > 0.02f)
-        {
-            spriteRenderer.flipX = toSlot.x < 0f;
-        }
 
         if (_attackVisualTimer <= 0f && spriteRenderer != null && Mathf.Abs(toSlot.x) > 0.02f)
         {

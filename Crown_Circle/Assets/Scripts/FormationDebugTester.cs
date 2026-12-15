@@ -7,7 +7,7 @@ public class FormationDebugTester : MonoBehaviour
     [Header("대상 Circle & 프리팹")]
     [SerializeField] private Circle playerCircle;
     [SerializeField] private Knight knightPrefab;
-    [SerializeField] private Spearman spearmanPrefab;
+    [SerializeField] private SpearMan spearmanPrefab;
     [SerializeField] private Archer archerPrefab;
 
     [Header("스폰 위치 오프셋")]

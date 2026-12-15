@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 7257567913506708742, guid: fcb5f176b759eed44a71fcac74d644e4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -104,14 +104,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8adeb4afa649064f8ed90b2283f956e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Archer
-  initialParty: 1
+  initialParty: 3
   maxHp: 30
   moveSpeed: 7
   attackDamage: 10
   attackRange: 1.2
   attackCooldown: 1
-  spriteRenderer: {fileID: 0}
-  playerColor: {r: 0, g: 0, b: 1, a: 1}
-  ai1Color: {r: 1, g: 0, b: 0, a: 1}
-  ai2Color: {r: 0.7, g: 0.2, b: 0.9, a: 1}
-  ai3Color: {r: 1, g: 0.75, b: 0.1, a: 1}
+  frameInterval: 0.15
+  attackVisualDuration: 0.2
+  spriteRenderer: {fileID: 8460503485455259859}
+  black:
+    idle: []
+    move: []
+    shoot: []
+  blue:
+    idle: []
+    move: []
+    shoot: []
+  purple:
+    idle: []
+    move: []
+    shoot: []
+  red:
+    idle: []
+    move: []
+    shoot: []
+  yellow:
+    idle: []
+    move: []
+    shoot: []
