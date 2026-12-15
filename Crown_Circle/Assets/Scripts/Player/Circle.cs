@@ -4,7 +4,7 @@ using UnityEngine;
 public class Circle : MonoBehaviour
 {
     [Header("진영 & 참조")]
-    [SerializeField] private UnitParty party = UnitParty.Player;
+    [SerializeField] private UnitParty party = UnitParty.Blue;
     [SerializeField] private PlayerMove playerMove;
 
     [Header("원 크기 & 간격 설정")]

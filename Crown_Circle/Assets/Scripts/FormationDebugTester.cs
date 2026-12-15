@@ -24,19 +24,19 @@ public class FormationDebugTester : MonoBehaviour
         // 1: AI1 기사 스폰
         if (kb.digit1Key.wasPressedThisFrame)
         {
-            SpawnFieldUnit(knightPrefab, UnitParty.AI1);
+            SpawnFieldUnit(knightPrefab, UnitParty.Black);
         }
 
         // 2: AI2 창병 스폰
         if (kb.digit2Key.wasPressedThisFrame)
         {
-            SpawnFieldUnit(spearmanPrefab, UnitParty.AI2);
+            SpawnFieldUnit(spearmanPrefab, UnitParty.Blue);
         }
 
         // 3: AI3 궁수 스폰
         if (kb.digit3Key.wasPressedThisFrame)
         {
-            SpawnFieldUnit(archerPrefab, UnitParty.AI3);
+            SpawnFieldUnit(archerPrefab, UnitParty.Purple);
         }
 
         // 4: 가장 가까운 필드 유닛(없으면 AI1 기사 생성 후)을 내 Circle에 즉시 흡수 (전위 외곽 확장)
