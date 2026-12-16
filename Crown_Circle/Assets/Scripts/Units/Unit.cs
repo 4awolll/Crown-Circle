@@ -47,6 +47,8 @@ public abstract class Unit : MonoBehaviour
     [SerializeField] private float moveFrameInterval = 0.12f;
     [SerializeField] private float attackFrameInterval = 0.08f;
     [SerializeField] private float attackVisualDuration = 0.2f;
+    [SerializeField] private float moveStopDelay = 0.1f;
+    private float _moveHoldTimer;
 
     [Header("비주얼")]
     [SerializeField] protected SpriteRenderer spriteRenderer;
@@ -246,6 +248,8 @@ public abstract class Unit : MonoBehaviour
 
         spriteRenderer.color = Color.white;
 
+        spriteRenderer.sortingOrder = Mathf.RoundToInt(-transform.position.y * 100f);
+
         Sprite targetSprite = ResolveCurrentSprite();
         if (targetSprite != null)
         {
@@ -279,14 +283,26 @@ public abstract class Unit : MonoBehaviour
     protected virtual void MoveToFormationSlot()
     {
         Vector3 toSlot = TargetSlotPosition - transform.position;
-        bool isMoving = toSlot.sqrMagnitude > 0.0025f;
+        float sqrDist = toSlot.sqrMagnitude;
+
+        float threshold = (AnimState == UnitAnimState.Move) ? 0.0004f : 0.0025f;
+        bool isMoving = sqrDist > threshold;
+
+        // 움직이면 타이머 충전, 멈추면 감소
+        if (isMoving) _moveHoldTimer = moveStopDelay;
+        else _moveHoldTimer = Mathf.Max(0f, _moveHoldTimer - Time.deltaTime);
 
         if (_attackVisualTimer <= 0f)
         {
-            SetAnimState(isMoving ? UnitAnimState.Move : UnitAnimState.Idle);
+            bool showMove = isMoving || _moveHoldTimer > 0f;
+            SetAnimState(showMove ? UnitAnimState.Move : UnitAnimState.Idle);
         }
 
-        if (!isMoving) return;
+        if (!isMoving)
+        {
+            transform.position = TargetSlotPosition;
+            return;
+        }
 
         transform.position = Vector3.MoveTowards(
             transform.position,

@@ -78,9 +78,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: 1463091101
+  m_SortingLayer: 2
+  m_SortingOrder: -74
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7257567913506708742, guid: cf188f3df64326a41afdee1009c7aaa1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -111,9 +111,10 @@ MonoBehaviour:
   attackRange: 1.2
   attackCooldown: 1
   idleFrameInterval: 0.25
-  moveFrameInterval: 1
+  moveFrameInterval: 0.12
   attackFrameInterval: 0.08
   attackVisualDuration: 0.2
+  moveStopDelay: 0.1
   spriteRenderer: {fileID: 8460503485455259859}
   black:
     idle:
